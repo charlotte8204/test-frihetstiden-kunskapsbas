@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Del 3: Diskussion - Kvinnors och barns vardag</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: 18px;
+  line-height: 1.7;
+  background: #f7f3ee;
+  color: #2d2a26;
+  min-height: 100vh;
+  display: flex;
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: #efe8de;
+  border-right: 2px solid #e0d5c7;
+  padding: 1.2rem 0.8rem;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  overflow-y: auto;
+  z-index: 10;
+}
+.sidebar-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #8a7b6b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.8rem;
+}
+.sidebar-back {
+  display: block;
+  font-size: 0.8rem;
+  color: #ab7d7d;
+  text-decoration: none;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+.sidebar-back:hover { text-decoration: underline; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: #5b4a3f;
+  transition: background 0.15s;
+  text-decoration: none;
+  gap: 0.4rem;
+}
+.nav-item:hover { background: #e0d5c7; }
+.nav-item.active { background: #d4c8b8; font-weight: 700; }
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #c4b8a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  flex-shrink: 0;
+  background: #fff;
+}
+.nav-icon.done { background: #ab7d7d; border-color: #ab7d7d; color: #fff; }
+.nav-icon.skipped { background: #e0b87a; border-color: #d4a85a; color: #fff; }
+
+/* --- MAIN --- */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* --- TOP BAR --- */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #e8ddd0;
+}
+.progress-info { font-size: 0.8rem; color: #8a7b6b; }
+.progress-bar-top {
+  width: 120px; height: 6px; background: #e8ddd0;
+  border-radius: 4px; overflow: hidden;
+  display: inline-block; vertical-align: middle; margin-left: 0.4rem;
+}
+.progress-bar-top-fill {
+  height: 100%; background: #ab7d7d; border-radius: 4px; transition: width 0.3s;
+}
+.points-badge {
+  background: #f0ebe3; border-radius: 8px;
+  padding: 0.3rem 0.8rem; font-size: 0.85rem;
+  font-weight: 600; color: #5b4a3f;
+}
+
+/* --- CONTENT --- */
+.content-area { flex: 1; display: flex; justify-content: center; padding: 1.5rem; }
+.page { display: none; max-width: 600px; width: 100%; }
+.page.active { display: block; }
+.page-title { font-size: 1.3rem; color: #5b4a3f; font-weight: 700; margin-bottom: 1rem; }
+.page-text { margin-bottom: 1rem; font-size: 0.95rem; line-height: 1.75; }
+
+/* --- FACT BOXES --- */
+.fact-green { background: #e8f5e9; border-left: 4px solid #7b9e87; padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0; font-size: 0.9rem; }
+.fact-blue { background: #e3eef7; border-left: 4px solid #6b8db5; padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0; font-size: 0.9rem; }
+.fact-red { background: #fce8e6; border-left: 4px solid #c27066; padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0; font-size: 0.9rem; }
+.fact-yellow { background: #fef9e7; border-left: 4px solid #d4a85a; padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; margin: 0.8rem 0; font-size: 0.9rem; }
+
+/* --- DISCUSSION QUESTION CARD --- */
+.discussion-card {
+  background: #fff;
+  border: 2px solid #ab7d7d;
+  border-radius: 12px;
+  padding: 1.4rem;
+  margin: 1rem 0;
+  text-align: center;
+}
+.discussion-card p {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #3d352e;
+  line-height: 1.6;
+}
+
+/* --- DISCUSSION TEXTAREA --- */
+.discussion-textarea {
+  width: 100%; min-height: 80px; padding: 0.8rem;
+  border: 2px solid #e0d5c7; border-radius: 10px;
+  font-family: Verdana, Geneva, sans-serif; font-size: 0.88rem; line-height: 1.6;
+  resize: vertical; color: #3d352e; background: #fff;
+}
+.discussion-textarea:focus { border-color: #ab7d7d; outline: none; }
+.discussion-optional {
+  font-size: 0.75rem; color: #8a7b6b; margin-bottom: 0.3rem; font-style: italic;
+}
+
+/* --- SUPPORT WORDS --- */
+.support-list {
+  list-style: none; padding: 0; margin: 0.3rem 0;
+}
+.support-list li {
+  font-size: 0.88rem;
+  padding: 0.25rem 0;
+  padding-left: 1.2rem;
+  position: relative;
+}
+.support-list li::before {
+  content: '\25B8';
+  position: absolute;
+  left: 0;
+  color: #7b9e87;
+}
+
+/* --- DISCUSSION RULES LIST --- */
+.rules-list {
+  list-style: none; padding: 0; counter-reset: rule;
+}
+.rules-list li {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0.6rem; margin-bottom: 0.3rem;
+  background: #fff; border-radius: 8px; border: 1px solid #e8ddd0;
+  font-size: 0.88rem;
+}
+.rules-list li .rule-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #ab7d7d; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+}
+
+/* --- LABEL BADGE --- */
+.label-badge {
+  display: inline-block; font-size: 0.7rem; font-weight: 700;
+  padding: 0.15rem 0.6rem; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  background: #f0ecf5; color: #6b5d9b;
+  margin-bottom: 0.6rem;
+}
+
+/* --- PEN PROMPT --- */
+.pen-prompt {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: #fef9e7; border: 2px solid #d4a85a;
+  border-radius: 12px; padding: 0.8rem 1rem; margin: 0.8rem 0;
+  font-size: 0.95rem; font-weight: 600; color: #5b4a3f;
+}
+.pen-icon { font-size: 1.4rem; }
+
+/* --- SUMMARY BOX --- */
+.summary-box {
+  background: #fff; border: 2px solid #7b9e87;
+  border-radius: 12px; padding: 1.2rem; margin-top: 1rem;
+  text-align: center; display: none;
+}
+.summary-box h3 { font-size: 1.1rem; color: #7b9e87; margin-bottom: 0.5rem; }
+.summary-box p { font-size: 0.9rem; color: #5b4a3f; margin-bottom: 0.4rem; }
+.summary-box .summary-link {
+  display: inline-block; margin-top: 0.8rem;
+  background: #7b9e87; color: #fff; text-decoration: none;
+  padding: 0.6rem 1.4rem; border-radius: 10px;
+  font-weight: 600; font-size: 0.9rem;
+}
+.summary-box .summary-link:hover { background: #6a8c76; }
+.skipped-info {
+  font-size: 0.82rem; color: #8a6d30;
+  background: #fef9e7; border-radius: 8px;
+  padding: 0.5rem 0.8rem; margin: 0.5rem 0;
+}
+
+/* --- NAVIGATION BUTTONS --- */
+.nav-buttons {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e8ddd0;
+}
+.btn {
+  font-family: Verdana, Geneva, sans-serif; font-size: 0.9rem; padding: 0.6rem 1.4rem;
+  border-radius: 10px; border: none; cursor: pointer; font-weight: 600;
+  transition: background 0.15s, opacity 0.15s;
+}
+.btn-prev { background: #e8ddd0; color: #5b4a3f; }
+.btn-prev:hover { background: #d4c8b8; }
+.btn-next { background: #7b9e87; color: #fff; }
+.btn-next:hover { background: #6a8c76; }
+.btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-discuss {
+  background: #ab7d7d; color: #fff;
+}
+.btn-discuss:hover { background: #976d6d; }
+.btn-skip {
+  background: none; border: 1px solid #c4b8a6; color: #8a7b6b;
+  font-size: 0.78rem; padding: 0.4rem 0.8rem;
+}
+.btn-skip:hover { background: #f0ebe3; }
+.btn-finish {
+  background: #7b9e87; color: #fff;
+}
+.btn-finish:hover { background: #6a8c76; }
+
+/* --- PAUSE --- */
+.pause-btn {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: #e8ddd0; border: 2px solid #d4c8b8; border-radius: 50px;
+  padding: 0.6rem 1.2rem; font-family: Verdana, Geneva, sans-serif; font-size: 0.8rem;
+  color: #5b4a3f; cursor: pointer; z-index: 30;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.pause-btn:hover { background: #d4c8b8; }
+.pause-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(247,243,238,0.96); z-index: 40;
+  justify-content: center; align-items: center; flex-direction: column;
+}
+.pause-overlay.show { display: flex; }
+.pause-content { text-align: center; max-width: 360px; }
+.pause-content h2 { font-size: 1.3rem; color: #5b4a3f; margin-bottom: 1rem; }
+.pause-content p { font-size: 0.95rem; color: #6b5d50; margin-bottom: 1.5rem; line-height: 1.6; }
+.pause-close {
+  background: #ab7d7d; color: #fff; border: none; border-radius: 10px;
+  padding: 0.7rem 1.5rem; font-family: Verdana, Geneva, sans-serif;
+  font-size: 0.95rem; font-weight: 600; cursor: pointer;
+}
+.pause-close:hover { background: #976d6d; }
+
+/* --- TEXT SIZE --- */
+.text-size-controls {
+  position: fixed; top: 0.8rem; right: 1.5rem;
+  display: flex; gap: 0.3rem; z-index: 15;
+}
+.text-size-btn {
+  background: #e8ddd0; border: 1px solid #d4c8b8; border-radius: 6px;
+  width: 32px; height: 32px; font-size: 0.85rem; font-weight: 700;
+  color: #5b4a3f; cursor: pointer; font-family: Verdana, Geneva, sans-serif;
+  display: flex; align-items: center; justify-content: center;
+}
+.text-size-btn:hover { background: #d4c8b8; }
+
+/* --- RIGHT SIDEBAR: TIPS --- */
+.tips-sidebar {
+  position: fixed;
+  top: 4rem;
+  right: 1.5rem;
+  width: 190px;
+  z-index: 12;
+}
+.tips-postit {
+  background: #fef9e7;
+  border: 2px solid #e8d88e;
+  border-radius: 4px 12px 12px 12px;
+  padding: 0.8rem 0.7rem;
+  box-shadow: 2px 3px 8px rgba(0,0,0,0.06);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #5b4a3f;
+}
+.tips-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8a6d30;
+  margin-bottom: 0.4rem;
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 1100px) {
+  .tips-sidebar { display: none; }
+}
+@media (max-width: 900px) {
+  .sidebar { width: 180px; }
+  .main { margin-left: 180px; }
+}
+@media (max-width: 700px) {
+  .sidebar {
+    width: 100%; min-height: auto; position: relative;
+    border-right: none; border-bottom: 2px solid #e0d5c7;
+  }
+  .main { margin-left: 0; }
+  body { flex-direction: column; }
+  .tips-sidebar { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" aria-label="Sidnavigering">
+  <a class="sidebar-back" href="index.html" aria-label="Tillbaka till startsidan">&larr; Tillbaka</a>
+  <div class="sidebar-title">Del 3 &middot; Diskussion</div>
+  <div id="nav-list"></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="progress-info">
+      Sida <span id="currentPageNum">1</span> av 5
+      <div class="progress-bar-top"><div class="progress-bar-top-fill" id="progressFill" style="width:20%"></div></div>
+    </div>
+    <div class="points-badge" id="pointsBadge" aria-label="Poäng">0 p</div>
+  </div>
+
+  <!-- TEXT SIZE -->
+  <div class="text-size-controls" aria-label="Textstorlek">
+    <button class="text-size-btn" onclick="changeTextSize(-1)" aria-label="Minska textstorlek">A-</button>
+    <button class="text-size-btn" onclick="changeTextSize(1)" aria-label="Öka textstorlek">A+</button>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div class="content-area">
+
+    <!-- ===== SIDA 1: INTRO ===== -->
+    <div class="page active" id="page-1" data-page="1">
+      <div class="page-title">Nu ska ni prata tillsammans!</div>
+      <div class="page-text">
+        I den här delen ska ni diskutera i grupp. Det är det bästa sättet att lära sig — att tänka högt ihop!
+      </div>
+      <div class="page-text">
+        Diskussionsfrågor har <strong>inga rätt eller fel svar</strong>. Det viktiga är att ni lyssnar på varandra och tänker efter.
+      </div>
+
+      <div class="fact-green">
+        <strong>Tips för en bra diskussion:</strong>
+        <ul class="support-list" style="margin-top:0.4rem;">
+          <li>Lyssna på varandra</li>
+          <li>Ställ frågor: "Varför tänker du så?"</li>
+          <li>Alla åsikter är värdefulla</li>
+        </ul>
+      </div>
+
+      <ol class="rules-list">
+        <li><span class="rule-num">1</span> En person pratar i taget</li>
+        <li><span class="rule-num">2</span> Alla får säga sin åsikt</li>
+        <li><span class="rule-num">3</span> Det finns inga dumma tankar</li>
+        <li><span class="rule-num">4</span> Lyssna färdigt innan du svarar</li>
+      </ol>
+
+      <div class="nav-buttons">
+        <div></div>
+        <button class="btn btn-discuss" onclick="markDone(1); goToPage(2)">Vi är redo att börja!</button>
+      </div>
+    </div>
+
+    <!-- ===== SIDA 2: DISKUSSIONSFRÅGA 1 ===== -->
+    <div class="page" id="page-2" data-page="2">
+      <div class="page-title">Diskussionsfråga 1</div>
+
+      <div class="discussion-card">
+        <p>Tänk dig att du levde som barn under frihetstiden. Beskriv hur din dag kunde se ut — som adelsbarn respektive bondebarn.</p>
+      </div>
+
+      <div class="fact-green">
+        <strong>Stödord — prata om:</strong>
+        <ul class="support-list" style="margin-top:0.4rem;">
+          <li>Vad äter du till frukost?</li>
+          <li>Vad arbetar du med?</li>
+          <li>Har du tid att leka?</li>
+          <li>Vem bestämmer över dig?</li>
+          <li>Går du i skolan?</li>
+        </ul>
+      </div>
+
+      <div class="fact-blue" style="font-size:0.82rem;">
+        <strong>Kort påminnelse:</strong> Adelsbarn hade privatlärare, utbildning och fin mat. Bondebarn arbetade från 5–6 års ålder, åt enkel mat och gick inte i skolan.
+      </div>
+
+      <div class="discussion-optional">Valfritt: skriv något ni pratade om</div>
+      <textarea class="discussion-textarea" id="disc1-text" placeholder="Skriv här om ni vill..." aria-label="Anteckningar från diskussion 1"></textarea>
+
+      <div class="nav-buttons">
+        <button class="btn btn-prev" onclick="goToPage(1)">&larr; Tillbaka</button>
+        <button class="btn btn-skip" onclick="skipPage(2); goToPage(3)">Hoppa över</button>
+        <button class="btn btn-discuss" onclick="saveDiscussion(1); markDone(2); goToPage(3)">Vi har diskuterat klart &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== SIDA 3: DISKUSSIONSFRÅGA 2 ===== -->
+    <div class="page" id="page-3" data-page="3">
+      <div class="page-title">Diskussionsfråga 2</div>
+
+      <div class="discussion-card">
+        <p>Vilka rättigheter har barn idag som inte fanns under frihetstiden? Vad tycker ni är den viktigaste skillnaden?</p>
+      </div>
+
+      <div class="fact-green">
+        <strong>Tänk på:</strong>
+        <ul class="support-list" style="margin-top:0.4rem;">
+          <li>Skola, lek, arbete, straff, hälsovård</li>
+          <li>Barnkonventionen — vilka rättigheter har barn idag?</li>
+        </ul>
+      </div>
+
+      <div class="fact-yellow">
+        <strong>Visste du?</strong> FN:s barnkonvention blev svensk lag år 2020. Den säger att alla barn har rätt till utbildning, lek, och att bli hörda.
+      </div>
+
+      <div class="discussion-optional">Valfritt: skriv något ni pratade om</div>
+      <textarea class="discussion-textarea" id="disc2-text" placeholder="Skriv här om ni vill..." aria-label="Anteckningar från diskussion 2"></textarea>
+
+      <div class="nav-buttons">
+        <button class="btn btn-prev" onclick="goToPage(2)">&larr; Tillbaka</button>
+        <button class="btn btn-skip" onclick="skipPage(3); goToPage(4)">Hoppa över</button>
+        <button class="btn btn-discuss" onclick="saveDiscussion(2); markDone(3); goToPage(4)">Vi har diskuterat klart &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== SIDA 4: DISKUSSIONSFRÅGA 3 (FÖRDJUPNING) ===== -->
+    <div class="page" id="page-4" data-page="4">
+      <div class="label-badge">Fördjupning</div>
+      <div class="page-title">Diskussionsfråga 3</div>
+
+      <div class="discussion-card">
+        <p>Eva Ekeblad blev den första kvinnan i Vetenskapsakademien 1748. Varför tror ni att det tog så lång tid? Finns det liknande barriärer idag?</p>
+      </div>
+
+      <div class="fact-green">
+        <strong>Tänk på:</strong>
+        <ul class="support-list" style="margin-top:0.4rem;">
+          <li>Vem hade tillgång till utbildning?</li>
+          <li>Vad förväntades av kvinnor?</li>
+          <li>Finns det yrken eller sammanhang idag där det fortfarande är ovanligt med kvinnor — eller män?</li>
+        </ul>
+      </div>
+
+      <div class="fact-red">
+        <strong>Eva Ekeblad (1724–1786)</strong> — grevinna som forskade om potatis och blev den första kvinnan i Kungliga Vetenskapsakademien.
+      </div>
+
+      <div class="discussion-optional">Valfritt: skriv något ni pratade om</div>
+      <textarea class="discussion-textarea" id="disc3-text" placeholder="Skriv här om ni vill..." aria-label="Anteckningar från diskussion 3"></textarea>
+
+      <div class="nav-buttons">
+        <button class="btn btn-prev" onclick="goToPage(3)">&larr; Tillbaka</button>
+        <button class="btn btn-skip" onclick="skipPage(4); goToPage(5)">Hoppa över</button>
+        <button class="btn btn-discuss" onclick="saveDiscussion(3); markDone(4); goToPage(5)">Vi har diskuterat klart &rarr;</button>
+      </div>
+    </div>
+
+    <!-- ===== SIDA 5: AVSLUTNING ===== -->
+    <div class="page" id="page-5" data-page="5">
+      <div class="page-title">Skriv ner och reflektera</div>
+
+      <div class="pen-prompt">
+        <span class="pen-icon">&#9997;&#65039;</span>
+        Ta fram penna och papper!
+      </div>
+
+      <div class="page-text">
+        Skriv ner <strong>en sak</strong> ni pratade om som du vill komma ihåg.
+      </div>
+
+      <div class="page-text" style="font-size:0.9rem; color:#6b5d50;">
+        Vad var den mest intressanta tanken som kom upp i er diskussion?
+      </div>
+      <textarea class="discussion-textarea" id="reflect-text" placeholder="Skriv här..." aria-label="Reflektion från diskussionen"></textarea>
+
+      <div class="nav-buttons">
+        <button class="btn btn-prev" onclick="goToPage(4)">&larr; Tillbaka</button>
+        <button class="btn btn-finish" onclick="finishDel3()">Klar &#10003;</button>
+      </div>
+
+      <div class="summary-box" id="summaryBox">
+        <h3 id="summaryTitle"></h3>
+        <p id="summaryText"></p>
+        <div id="skippedInfo"></div>
+        <a class="summary-link" href="index.html">Tillbaka till startsidan &rarr;</a>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main -->
+
+<!-- RIGHT SIDEBAR: TIPS -->
+<div class="tips-sidebar" id="tipsSidebar" aria-label="Tips till Esther">
+  <div class="tips-postit">
+    <div class="tips-title">Tips till Esther</div>
+    <div id="tipsContent">Alla i gruppen ska få prata. Lyssna på vad de andra säger — det hjälper dig tänka nytt.</div>
+  </div>
+</div>
+
+<!-- PAUSE BUTTON -->
+<button class="pause-btn" onclick="showPause()" aria-label="Ta en paus">&#9208;&#65039; Paus</button>
+
+<!-- PAUSE OVERLAY -->
+<div class="pause-overlay" id="pauseOverlay" role="dialog" aria-label="Pausskärm">
+  <div class="pause-content">
+    <h2>Paus!</h2>
+    <p id="pauseText">Sträck på dig, andas djupt tre gånger.</p>
+    <button class="pause-close" onclick="hidePause()">Fortsätt</button>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+var PREFIX = 'esther-historia-frihetstiden-';
+var DEL = 'del3';
+var TOTAL_PAGES = 5;
+var PAGE_TITLES = [
+  'Intro',
+  'Diskussionsfr\u00e5ga 1',
+  'Diskussionsfr\u00e5ga 2',
+  'Diskussionsfr\u00e5ga 3',
+  'Avslutning'
+];
+var TIPS = [
+  'Alla i gruppen ska f\u00e5 prata. Lyssna p\u00e5 vad de andra s\u00e4ger \u2014 det hj\u00e4lper dig t\u00e4nka nytt.',
+  'F\u00f6rs\u00f6k verkligen leva dig in. Hur hade DU k\u00e4nt dig?',
+  'J\u00e4mf\u00f6r ert liv med barnens liv p\u00e5 1700-talet. Vad hade ni saknat mest?',
+  'Fundera p\u00e5 vad som hindrade kvinnor d\u00e5 \u2014 och om n\u00e5got liknande fortfarande finns idag.',
+  'Bra jobbat, Esther! Du har t\u00e4nkt och pratat om historia idag.'
+];
+var PAUSE_MESSAGES = [
+  'Str\u00e4ck p\u00e5 dig och andas djupt tre g\u00e5nger.',
+  'Titta ut genom f\u00f6nstret en stund \u2014 vila \u00f6gonen.',
+  'Rulla p\u00e5 axlarna \u2014 bak\u00e5t, fram\u00e5t, bak\u00e5t.',
+  'Ta ett glas vatten. Hj\u00e4rnan beh\u00f6ver det!',
+  'Blunda i tio sekunder. K\u00e4nn hur det k\u00e4nns.'
+];
+
+// ===== STATE =====
+var currentPage = 1;
+var pageStartTime = Date.now();
+
+// Cumulative points from all parts
+function getCumulativePoints() {
+  // Try cumulative key first (del1+del2 write here)
+  var cumulative = parseInt(localStorage.getItem(PREFIX + 'points')) || 0;
+  // Also try per-del keys
+  var perDel = (parseInt(localStorage.getItem(PREFIX + 'del1-points')) || 0)
+             + (parseInt(localStorage.getItem(PREFIX + 'del2-points')) || 0)
+             + (parseInt(localStorage.getItem(PREFIX + 'del3-points')) || 0);
+  return Math.max(cumulative, perDel);
+}
+
+function updatePoints() {
+  document.getElementById('pointsBadge').textContent = getCumulativePoints() + ' p';
+}
+
+// ===== NAVIGATION =====
+function buildNav() {
+  var html = '';
+  for (var i = 1; i <= TOTAL_PAGES; i++) {
+    var isDone = localStorage.getItem(PREFIX + DEL + '-sida' + i + '-done') === 'true';
+    var isSkipped = localStorage.getItem(PREFIX + DEL + '-sida' + i + '-skipped') === 'true';
+    var isActive = (i === currentPage);
+    var iconClass = 'nav-icon';
+    var iconContent = i;
+    if (isDone) { iconClass += ' done'; iconContent = '\u2713'; }
+    else if (isSkipped) { iconClass += ' skipped'; iconContent = '\u2013'; }
+    var itemClass = 'nav-item';
+    if (isActive) itemClass += ' active';
+    html += '<a class="' + itemClass + '" onclick="goToPage(' + i + ')" role="button" tabindex="0">';
+    html += '<span class="' + iconClass + '">' + iconContent + '</span>';
+    html += PAGE_TITLES[i - 1];
+    html += '</a>';
+  }
+  document.getElementById('nav-list').innerHTML = html;
+}
+
+function goToPage(num) {
+  if (num < 1 || num > TOTAL_PAGES) return;
+  savePageTime(currentPage);
+  currentPage = num;
+
+  var pages = document.querySelectorAll('.page');
+  for (var p = 0; p < pages.length; p++) { pages[p].classList.remove('active'); }
+  document.getElementById('page-' + num).classList.add('active');
+
+  pageStartTime = Date.now();
+
+  document.getElementById('currentPageNum').textContent = num;
+  document.getElementById('progressFill').style.width = (num / TOTAL_PAGES * 100) + '%';
+
+  // Update tips
+  document.getElementById('tipsContent').textContent = TIPS[num - 1];
+
+  // Restore textareas
+  restorePage(num);
+  buildNav();
+  localStorage.setItem(PREFIX + DEL + '-lastPage', num);
+  window.scrollTo(0, 0);
+}
+
+// ===== PAGE STATE =====
+function markDone(pageNum) {
+  localStorage.setItem(PREFIX + DEL + '-sida' + pageNum + '-done', 'true');
+  localStorage.removeItem(PREFIX + DEL + '-sida' + pageNum + '-skipped');
+  buildNav();
+}
+
+function skipPage(pageNum) {
+  if (localStorage.getItem(PREFIX + DEL + '-sida' + pageNum + '-done') !== 'true') {
+    localStorage.setItem(PREFIX + DEL + '-sida' + pageNum + '-skipped', 'true');
+  }
+  buildNav();
+}
+
+function savePageTime(pageNum) {
+  var elapsed = Math.round((Date.now() - pageStartTime) / 1000);
+  var key = PREFIX + DEL + '-sida' + pageNum + '-time';
+  var prev = parseInt(localStorage.getItem(key)) || 0;
+  localStorage.setItem(key, prev + elapsed);
+}
+
+function saveDiscussion(num) {
+  var el = document.getElementById('disc' + num + '-text');
+  if (el && el.value.trim()) {
+    localStorage.setItem(PREFIX + DEL + '-disc' + num, el.value.trim());
+  }
+}
+
+function restorePage(num) {
+  if (num >= 2 && num <= 4) {
+    var discNum = num - 1;
+    var el = document.getElementById('disc' + discNum + '-text');
+    if (el) {
+      var saved = localStorage.getItem(PREFIX + DEL + '-disc' + discNum);
+      if (saved) el.value = saved;
+    }
+  }
+  if (num === 5) {
+    var reflectEl = document.getElementById('reflect-text');
+    var savedReflect = localStorage.getItem(PREFIX + DEL + '-reflect');
+    if (savedReflect && reflectEl) reflectEl.value = savedReflect;
+  }
+}
+
+// ===== FINISH =====
+function finishDel3() {
+  var reflectEl = document.getElementById('reflect-text');
+  if (reflectEl && reflectEl.value.trim()) {
+    localStorage.setItem(PREFIX + DEL + '-reflect', reflectEl.value.trim());
+  }
+  savePageTime(currentPage);
+  markDone(5);
+
+  localStorage.setItem(PREFIX + DEL + '-complete', 'true');
+
+  // Check completion: del1 & del3 use sida-done, del2 uses page JSON
+  function checkDelComplete(delNum, totalPages) {
+    for (var i = 1; i <= totalPages; i++) {
+      // Format A: JSON (del2)
+      var jsonKey = PREFIX + 'del' + delNum + '-page' + i;
+      var raw = localStorage.getItem(jsonKey);
+      if (raw) {
+        try { var d = JSON.parse(raw); if (d.status === 'done' || d.status === 'skipped') continue; } catch(e) {}
+      }
+      // Format B: separate keys (del1, del3)
+      if (localStorage.getItem(PREFIX + 'del' + delNum + '-sida' + i + '-done') === 'true') continue;
+      if (localStorage.getItem(PREFIX + 'del' + delNum + '-sida' + i + '-skipped') === 'true') continue;
+      return false;
+    }
+    return true;
+  }
+
+  var del1Done = checkDelComplete(1, 8);
+  var del2Done = checkDelComplete(2, 12);
+  var del3Done = true;
+
+  var totalPoints = getCumulativePoints();
+
+  var summaryBox = document.getElementById('summaryBox');
+  var summaryTitle = document.getElementById('summaryTitle');
+  var summaryText = document.getElementById('summaryText');
+  var skippedInfo = document.getElementById('skippedInfo');
+
+  // Count skipped across all parts (both key formats)
+  function isSkipped(delNum, pageNum) {
+    // Format B (del1, del3)
+    if (localStorage.getItem(PREFIX + 'del' + delNum + '-sida' + pageNum + '-skipped') === 'true') return true;
+    // Format A (del2)
+    var raw = localStorage.getItem(PREFIX + 'del' + delNum + '-page' + pageNum);
+    if (raw) { try { var d = JSON.parse(raw); return d.status === 'skipped'; } catch(e) {} }
+    return false;
+  }
+
+  var skippedCount = 0;
+  var i;
+  for (i = 2; i <= 8; i++) { if (isSkipped(1, i)) skippedCount++; }
+  for (i = 1; i <= 12; i++) { if (isSkipped(2, i)) skippedCount++; }
+  for (i = 1; i <= 5; i++) { if (isSkipped(3, i)) skippedCount++; }
+
+  if (del1Done && del2Done && del3Done) {
+    summaryTitle.textContent = 'Du har nu jobbat med alla tre delarna!';
+    summaryText.textContent = 'Totalt ' + totalPoints + ' po\u00e4ng. Fantastiskt jobbat, Esther!';
+  } else {
+    var missing = [];
+    if (!del1Done) missing.push('Del 1');
+    if (!del2Done) missing.push('Del 2');
+    summaryTitle.textContent = 'Bra jobbat med Del 3!';
+    if (missing.length > 0) {
+      summaryText.textContent = 'Du har ' + totalPoints + ' po\u00e4ng hittills. Du har inte slutf\u00f6rt ' + missing.join(' och ') + ' \u00e4n.';
+    } else {
+      summaryText.textContent = 'Du har ' + totalPoints + ' po\u00e4ng totalt!';
+    }
+  }
+
+  if (skippedCount > 0) {
+    skippedInfo.innerHTML = '<div class="skipped-info">Du hoppade \u00f6ver ' + skippedCount + ' sidor totalt. <a href="index.html" style="color:#8a6d30;font-weight:600;">G\u00e5 tillbaka och g\u00f6r dem?</a></div>';
+  }
+
+  summaryBox.style.display = 'block';
+}
+
+// ===== PAUSE =====
+function showPause() {
+  var msg = PAUSE_MESSAGES[Math.floor(Math.random() * PAUSE_MESSAGES.length)];
+  document.getElementById('pauseText').textContent = msg;
+  document.getElementById('pauseOverlay').classList.add('show');
+}
+function hidePause() {
+  document.getElementById('pauseOverlay').classList.remove('show');
+}
+
+// ===== TEXT SIZE =====
+var textSizeLevel = 0;
+function changeTextSize(dir) {
+  textSizeLevel = Math.max(-2, Math.min(3, textSizeLevel + dir));
+  document.body.style.fontSize = (18 + textSizeLevel * 2) + 'px';
+}
+
+// ===== AUTO-SAVE TEXTAREAS =====
+var textareas = document.querySelectorAll('.discussion-textarea');
+for (var t = 0; t < textareas.length; t++) {
+  (function(ta) {
+    ta.addEventListener('input', function() {
+      var id = ta.id;
+      if (id === 'reflect-text') {
+        localStorage.setItem(PREFIX + DEL + '-reflect', ta.value);
+      } else if (id.indexOf('disc') === 0) {
+        var num = id.replace('disc', '').replace('-text', '');
+        localStorage.setItem(PREFIX + DEL + '-disc' + num, ta.value);
+      }
+    });
+  })(textareas[t]);
+}
+
+// ===== INIT =====
+markDone(1);
+updatePoints();
+buildNav();
+
+var lastPage = parseInt(localStorage.getItem(PREFIX + DEL + '-lastPage')) || 1;
+if (lastPage > 1) goToPage(lastPage);
+</script>
+</body>
+</html>

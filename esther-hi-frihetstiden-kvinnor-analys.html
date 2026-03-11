@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lärarens analysverktyg — Esther</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: Verdana, Geneva, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    background: #f7f3ee;
+    color: #2d2a26;
+    padding: 24px 16px 60px;
+}
+
+.container { max-width: 900px; margin: 0 auto; }
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid #c2b8a3;
+}
+header h1 { font-size: 1.6rem; color: #3e3a34; margin-bottom: 4px; }
+header .subtitle { font-size: 1.05rem; color: #6b6560; margin-bottom: 8px; }
+header .date-display { font-size: 0.85rem; color: #8a837b; }
+
+/* Section titles */
+.section-title {
+    font-size: 1.15rem;
+    color: #3e3a34;
+    margin: 32px 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #d6cfc4;
+}
+
+/* Overview cards */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 12px;
+}
+.card {
+    background: #fff;
+    border: 1px solid #d6cfc4;
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+}
+.card .card-value { font-size: 1.8rem; font-weight: 700; color: #4a7c59; }
+.card .card-label { font-size: 0.82rem; color: #6b6560; margin-top: 4px; }
+
+/* Breakdown */
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+}
+.breakdown-card {
+    background: #fff;
+    border: 1px solid #d6cfc4;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+.breakdown-card .bd-title { font-size: 0.85rem; color: #6b6560; margin-bottom: 4px; }
+.breakdown-card .bd-value { font-size: 1.4rem; font-weight: 700; color: #3e3a34; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin-bottom: 12px; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 0.85rem;
+}
+table th, table td {
+    padding: 8px 10px;
+    border: 1px solid #d6cfc4;
+    text-align: left;
+    vertical-align: top;
+}
+table th {
+    background: #e8e2d8;
+    color: #3e3a34;
+    font-weight: 700;
+    white-space: nowrap;
+}
+table tbody tr:nth-child(even) { background: #faf8f4; }
+
+.badge-correct {
+    display: inline-block; background: #d4edda; color: #256d3b;
+    padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700;
+}
+.badge-incorrect {
+    display: inline-block; background: #f8d7da; color: #8b2e36;
+    padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700;
+}
+.badge-skipped {
+    display: inline-block; background: #e2e0dc; color: #6b6560;
+    padding: 2px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 700;
+}
+.badge-na { display: inline-block; color: #8a837b; font-size: 0.78rem; }
+
+/* Open questions */
+.oq-card {
+    background: #fff;
+    border: 1px solid #d6cfc4;
+    border-radius: 8px;
+    padding: 18px;
+    margin-bottom: 14px;
+}
+.oq-card h4 { font-size: 0.95rem; color: #3e3a34; margin-bottom: 8px; }
+.oq-label {
+    font-size: 0.76rem; font-weight: 700; color: #6b6560;
+    text-transform: uppercase; letter-spacing: 0.5px; margin: 10px 0 4px;
+}
+.oq-text {
+    background: #faf8f4; border-left: 3px solid #c2b8a3;
+    padding: 8px 12px; font-size: 0.9rem; border-radius: 0 4px 4px 0;
+    white-space: pre-wrap;
+}
+.oq-text.student { border-left-color: #4a7c59; }
+.oq-self { margin-top: 8px; font-size: 0.88rem; }
+
+/* Distribution */
+.dist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 12px;
+}
+.dist-card {
+    background: #fff; border: 1px solid #d6cfc4;
+    border-radius: 8px; padding: 14px 16px;
+}
+.dist-card h4 { font-size: 0.95rem; margin-bottom: 10px; color: #3e3a34; }
+.dist-row { margin-bottom: 8px; }
+.dist-label {
+    font-size: 0.8rem; color: #6b6560;
+    display: flex; justify-content: space-between; margin-bottom: 2px;
+}
+.dist-bar { height: 14px; background: #e8e2d8; border-radius: 7px; overflow: hidden; }
+.dist-fill { height: 100%; border-radius: 7px; }
+.fill-e { background: #7cb98b; }
+.fill-c { background: #e0a84d; }
+.fill-a { background: #c0635e; }
+
+/* Buttons */
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.btn {
+    display: inline-block; padding: 10px 22px; border: none; border-radius: 6px;
+    font-family: inherit; font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; text-align: center;
+}
+.btn-primary { background: #4a7c59; color: #fff; }
+.btn-primary:hover { background: #3d6a4b; }
+.btn-danger { background: #c0635e; color: #fff; }
+.btn-danger:hover { background: #a8524e; }
+.btn-secondary { background: #d6cfc4; color: #3e3a34; }
+.btn-secondary:hover { background: #c2b8a3; }
+
+.no-data { text-align: center; padding: 20px; color: #8a837b; font-style: italic; }
+
+/* Print */
+@media print {
+    body { background: #fff; padding: 0; font-size: 11pt; }
+    .btn-row { display: none !important; }
+    .card, .breakdown-card, .oq-card, .dist-card { break-inside: avoid; border: 1px solid #bbb; }
+    table { font-size: 9pt; }
+    table th, table td { padding: 4px 6px; }
+    header { border-bottom: 2px solid #999; }
+    .section-title { border-bottom: 1px solid #999; }
+}
+
+@media (max-width: 600px) {
+    .cards-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>Lärarens analysverktyg</h1>
+    <p class="subtitle">Esther — Kvinnors och barns vardag under frihetstiden</p>
+    <p class="date-display" id="date-display"></p>
+</header>
+
+<h2 class="section-title">Översikt</h2>
+<div class="cards-grid" id="overview-cards"></div>
+
+<h2 class="section-title">Poängfördelning per del</h2>
+<div class="breakdown-grid" id="breakdown-grid"></div>
+
+<h2 class="section-title">Resultat per sida</h2>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Sida</th>
+                <th>Del</th>
+                <th>Frågetyp</th>
+                <th>Nivå</th>
+                <th>Svar</th>
+                <th>Rätt?</th>
+                <th>Poäng</th>
+                <th>Tid</th>
+                <th>Ledtrådar</th>
+                <th>Försök</th>
+            </tr>
+        </thead>
+        <tbody id="results-body"></tbody>
+    </table>
+</div>
+
+<h2 class="section-title">Öppna frågor och reflektioner</h2>
+<div id="open-questions"></div>
+
+<h2 class="section-title">Förhör dig själv (Del 2)</h2>
+<div id="forhor-section"></div>
+
+<h2 class="section-title">Fördelning per nivå</h2>
+<div class="dist-grid" id="dist-grid"></div>
+
+<div class="btn-row">
+    <button class="btn btn-primary" onclick="exportCSV()">Exportera CSV</button>
+    <button class="btn btn-danger" onclick="clearHistory()">Rensa historik</button>
+    <a class="btn btn-secondary" href="index.html">&larr; Tillbaka</a>
+</div>
+
+</div>
+
+<script>
+(function () {
+    /* ===== Configuration ===== */
+    var PREFIX = 'esther-historia-frihetstiden-';
+    var DEL_PAGES = { 1: 8, 2: 12, 3: 5 };
+
+    /* ===== Date display ===== */
+    var now = new Date();
+    document.getElementById('date-display').textContent =
+        now.toLocaleDateString('sv-SE', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        }) + ' kl. ' +
+        now.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
+
+    /* ===== Helpers ===== */
+    function esc(str) {
+        if (!str) return '';
+        var el = document.createElement('span');
+        el.textContent = str;
+        return el.innerHTML;
+    }
+
+    function trunc(str, max) {
+        if (!str) return '';
+        return str.length <= max ? str : str.substring(0, max) + '\u2026';
+    }
+
+    function fmtTime(sec) {
+        if (typeof sec !== 'number' || sec <= 0) return '\u2014';
+        var m = Math.floor(sec / 60);
+        var s = Math.round(sec % 60);
+        if (m > 0) return m + ' min' + (s > 0 ? ' ' + s + ' s' : '');
+        return s + ' s';
+    }
+
+    function pick(obj, keys) {
+        if (!obj) return undefined;
+        for (var i = 0; i < keys.length; i++) {
+            if (typeof obj[keys[i]] !== 'undefined') return obj[keys[i]];
+        }
+        return undefined;
+    }
+
+    function safeJSON(raw) {
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    /* ===== Collect all page data ===== */
+    /* del2 stores JSON at PREFIX+'del2-page'+N
+       del1 & del3 store separate keys: PREFIX+'delX-sida'+N+'-done'/'-skipped'/'-points'/'-answer'/'-time' */
+    var allRows = [];
+    var del, pg, key, data;
+    for (del = 1; del <= 3; del++) {
+        for (pg = 1; pg <= DEL_PAGES[del]; pg++) {
+            // Try format A: JSON object (del2)
+            key = PREFIX + 'del' + del + '-page' + pg;
+            data = safeJSON(localStorage.getItem(key));
+            // Try format B: separate keys (del1 & del3)
+            if (!data) {
+                var sidaPrefix = PREFIX + 'del' + del + '-sida' + pg;
+                var isDone = localStorage.getItem(sidaPrefix + '-done') === 'true';
+                var isSkipped = localStorage.getItem(sidaPrefix + '-skipped') === 'true';
+                if (isDone || isSkipped) {
+                    var pts = parseInt(localStorage.getItem(sidaPrefix + '-points')) || 0;
+                    var ans = localStorage.getItem(sidaPrefix + '-answer') || '';
+                    var sa = localStorage.getItem(sidaPrefix + '-selfassess') || null;
+                    var t = parseInt(localStorage.getItem(sidaPrefix + '-time')) || 0;
+                    var att = parseInt(localStorage.getItem(sidaPrefix + '-attempts')) || 0;
+                    data = {
+                        status: isDone ? 'done' : 'skipped',
+                        skipped: isSkipped && !isDone,
+                        correct: isDone,
+                        points: pts,
+                        answer: ans,
+                        timeSpent: t > 0 ? Math.round(t / 1000) : 0,
+                        attempts: att,
+                        selfAssessment: sa
+                    };
+                }
+            }
+            allRows.push({ del: del, page: pg, key: key, data: data });
+        }
+    }
+
+    /* ===== Statistics ===== */
+    var totalPoints = 0, totalMaxPoints = 0, totalCorrect = 0, totalAnswered = 0;
+    var totalTimeSec = 0, pagesCompleted = 0;
+    var totalPages = allRows.length;
+    var delPts = { 1: 0, 2: 0, 3: 0 };
+    var delMax = { 1: 0, 2: 0, 3: 0 };
+
+    var levelStats = {
+        E: { total: 0, answered: 0, skipped: 0 },
+        C: { total: 0, answered: 0, skipped: 0 },
+        A: { total: 0, answered: 0, skipped: 0 }
+    };
+
+    allRows.forEach(function (row) {
+        var d = row.data;
+        if (!d) return;
+
+        var pts = typeof d.points === 'number' ? d.points : 0;
+        totalPoints += pts;
+        delPts[row.del] += pts;
+
+        var mx = typeof d.maxPoints === 'number' ? d.maxPoints :
+                 (d.correct === true ? pts : Math.max(pts, 1));
+        totalMaxPoints += mx;
+        delMax[row.del] += mx;
+
+        if (d.correct === true) totalCorrect++;
+        totalAnswered++;
+
+        if (typeof d.timeSpent === 'number') totalTimeSec += d.timeSpent;
+        if (!d.skipped) pagesCompleted++;
+
+        var lv = (pick(d, ['level', 'niva', 'nivå']) || '').toString().toUpperCase();
+        if (levelStats[lv]) {
+            levelStats[lv].total++;
+            if (d.skipped) levelStats[lv].skipped++;
+            else levelStats[lv].answered++;
+        }
+    });
+
+    var completionPct = totalPages > 0 ? Math.round((pagesCompleted / totalPages) * 100) : 0;
+
+    /* ===== Overview cards ===== */
+    var overviewEl = document.getElementById('overview-cards');
+    var overviewItems = [
+        { v: totalPoints + (totalMaxPoints > 0 ? ' / ' + totalMaxPoints : ''), l: 'Totalpoäng' },
+        { v: totalCorrect + ' / ' + totalAnswered, l: 'Rätta svar' },
+        { v: fmtTime(totalTimeSec), l: 'Total tid' },
+        { v: completionPct + ' %', l: 'Genomförandegrad' }
+    ];
+    overviewItems.forEach(function (item) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML =
+            '<div class="card-value">' + esc(String(item.v)) + '</div>' +
+            '<div class="card-label">' + esc(item.l) + '</div>';
+        overviewEl.appendChild(card);
+    });
+
+    /* ===== Points breakdown ===== */
+    var breakdownEl = document.getElementById('breakdown-grid');
+    [1, 2, 3].forEach(function (n) {
+        var card = document.createElement('div');
+        card.className = 'breakdown-card';
+        var mxStr = delMax[n] > 0 ? ' / ' + delMax[n] : '';
+        card.innerHTML =
+            '<div class="bd-title">Del ' + n + '</div>' +
+            '<div class="bd-value">' + delPts[n] + mxStr + ' poäng</div>';
+        breakdownEl.appendChild(card);
+    });
+
+    /* ===== Per-page results table ===== */
+    var tbody = document.getElementById('results-body');
+    var hasAny = allRows.some(function (r) { return r.data !== null; });
+
+    if (!hasAny) {
+        tbody.innerHTML =
+            '<tr><td colspan="10" class="no-data">' +
+            'Inga data hittades. Eleven har inte påbörjat uppgifterna ännu.' +
+            '</td></tr>';
+    } else {
+        allRows.forEach(function (row) {
+            var tr = document.createElement('tr');
+            var d = row.data;
+
+            if (!d) {
+                tr.innerHTML =
+                    '<td>' + row.page + '</td>' +
+                    '<td>Del ' + row.del + '</td>' +
+                    '<td colspan="8" style="color:#8a837b;font-style:italic;">Ej besvarad</td>';
+                tbody.appendChild(tr);
+                return;
+            }
+
+            var level    = (pick(d, ['level', 'niva', 'nivå']) || '\u2014').toString().toUpperCase();
+            var answer   = pick(d, ['answer', 'svar']) || '';
+            var qType    = pick(d, ['questionType', 'fragetyp']) || '\u2014';
+            var hints    = typeof d.hintsUsed === 'number' ? d.hintsUsed : '\u2014';
+            var attempts = typeof d.attempts === 'number' ? d.attempts : '\u2014';
+            var points   = typeof d.points === 'number' ? d.points : '\u2014';
+            var timeStr  = typeof d.timeSpent === 'number' ? fmtTime(d.timeSpent) : '\u2014';
+
+            var badge;
+            if (d.skipped) {
+                badge = '<span class="badge-skipped">Hoppad</span>';
+            } else if (d.correct === true) {
+                badge = '<span class="badge-correct">Ja</span>';
+            } else if (d.correct === false) {
+                badge = '<span class="badge-incorrect">Nej</span>';
+            } else {
+                badge = '<span class="badge-na">\u2014</span>';
+            }
+
+            tr.innerHTML =
+                '<td>' + row.page + '</td>' +
+                '<td>Del ' + row.del + '</td>' +
+                '<td>' + esc(String(qType)) + '</td>' +
+                '<td>' + esc(level) + '</td>' +
+                '<td>' + esc(trunc(String(answer), 60)) + '</td>' +
+                '<td>' + badge + '</td>' +
+                '<td>' + points + '</td>' +
+                '<td>' + timeStr + '</td>' +
+                '<td>' + hints + '</td>' +
+                '<td>' + attempts + '</td>';
+            tbody.appendChild(tr);
+        });
+    }
+
+    /* ===== Open questions ===== */
+    var openEl = document.getElementById('open-questions');
+    var hasOpen = false;
+
+    allRows.forEach(function (row) {
+        var d = row.data;
+        if (!d) return;
+
+        var qType = (pick(d, ['questionType', 'fragetyp']) || '').toLowerCase();
+        var isOpen = (
+            qType === '\u00f6ppen' || qType === 'oppen' ||
+            qType === 'reflektion' || qType === 'open' ||
+            d.openAnswer || d.modelAnswer
+        );
+        if (!isOpen) return;
+
+        hasOpen = true;
+        var card = document.createElement('div');
+        card.className = 'oq-card';
+
+        var html = '<h4>Del ' + row.del + ', Sida ' + row.page + '</h4>';
+
+        html += '<div class="oq-label">Elevens svar</div>';
+        html += '<div class="oq-text student">' +
+                esc(d.openAnswer || pick(d, ['answer', 'svar']) || 'Inget svar') +
+                '</div>';
+
+        if (d.modelAnswer) {
+            html += '<div class="oq-label">Modellsvar</div>';
+            html += '<div class="oq-text">' + esc(d.modelAnswer) + '</div>';
+        }
+
+        var sa = pick(d, ['selfAssessment', 'selfAssessmentResult']);
+        if (typeof sa !== 'undefined' && sa !== null) {
+            var saText;
+            if (sa === true || sa === 'Ja' || sa === 'ja') saText = 'Ja';
+            else if (sa === false || sa === 'Nej' || sa === 'nej') saText = 'Nej';
+            else saText = String(sa);
+            html += '<div class="oq-self"><strong>Självbedömning:</strong> ' + esc(saText) + '</div>';
+        }
+
+        card.innerHTML = html;
+        openEl.appendChild(card);
+    });
+
+    if (!hasOpen) {
+        openEl.innerHTML = '<p class="no-data">Inga öppna frågor besvarade.</p>';
+    }
+
+    /* ===== Förhör dig själv ===== */
+    var forhorEl = document.getElementById('forhor-section');
+    var hasForhor = false;
+
+    for (var fi = 1; fi <= 4; fi++) {
+        var fKey = PREFIX + 'forhor-del2-fraga' + fi;
+        var fData = safeJSON(localStorage.getItem(fKey));
+        if (!fData) continue;
+
+        hasForhor = true;
+        var fCard = document.createElement('div');
+        fCard.className = 'oq-card';
+
+        var fH = '<h4>Fråga ' + fi + '</h4>';
+
+        fH += '<div class="oq-label">Elevens svar</div>';
+        fH += '<div class="oq-text student">' +
+              esc(pick(fData, ['answer', 'svar']) || 'Inget svar') +
+              '</div>';
+
+        if (fData.modelAnswer) {
+            fH += '<div class="oq-label">Modellsvar</div>';
+            fH += '<div class="oq-text">' + esc(fData.modelAnswer) + '</div>';
+        }
+
+        var fSa = pick(fData, ['selfAssessment', 'selfAssessmentResult']);
+        if (typeof fSa !== 'undefined' && fSa !== null) {
+            var fSaT;
+            if (fSa === true || fSa === 'Ja' || fSa === 'ja') fSaT = 'Ja';
+            else if (fSa === false || fSa === 'Nej' || fSa === 'nej') fSaT = 'Nej';
+            else fSaT = String(fSa);
+            fH += '<div class="oq-self"><strong>Självbedömning:</strong> ' + esc(fSaT) + '</div>';
+        }
+
+        if (typeof fData.correct !== 'undefined') {
+            fH += '<div style="margin-top:6px;">' +
+                  (fData.correct
+                      ? '<span class="badge-correct">Rätt</span>'
+                      : '<span class="badge-incorrect">Fel</span>') +
+                  '</div>';
+        }
+
+        fCard.innerHTML = fH;
+        forhorEl.appendChild(fCard);
+    }
+
+    if (!hasForhor) {
+        forhorEl.innerHTML =
+            '<p class="no-data">Inga svar registrerade f\u00f6r &quot;F\u00f6rh\u00f6r dig sj\u00e4lv&quot;.</p>';
+    }
+
+    /* ===== Level distribution ===== */
+    var distEl = document.getElementById('dist-grid');
+    var lvls = ['E', 'C', 'A'];
+    var lvlNames = {
+        E: 'E-niv\u00e5 (grundl\u00e4ggande)',
+        C: 'C-niv\u00e5 (utvecklad)',
+        A: 'A-niv\u00e5 (v\u00e4lutvecklad)'
+    };
+    var lvlCls = { E: 'fill-e', C: 'fill-c', A: 'fill-a' };
+
+    /* Answered card */
+    var ansCard = document.createElement('div');
+    ansCard.className = 'dist-card';
+    var ansH = '<h4>Besvarade fr\u00e5gor per niv\u00e5</h4>';
+    lvls.forEach(function (lv) {
+        var tot = levelStats[lv].total;
+        var ans = levelStats[lv].answered;
+        var pct = tot > 0 ? Math.round((ans / tot) * 100) : 0;
+        ansH += '<div class="dist-row">' +
+            '<div class="dist-label"><span>' + lvlNames[lv] + '</span><span>' + ans + ' / ' + tot + '</span></div>' +
+            '<div class="dist-bar"><div class="dist-fill ' + lvlCls[lv] + '" style="width:' + pct + '%;"></div></div>' +
+            '</div>';
+    });
+    ansCard.innerHTML = ansH;
+    distEl.appendChild(ansCard);
+
+    /* Skipped card */
+    var skpCard = document.createElement('div');
+    skpCard.className = 'dist-card';
+    var skpH = '<h4>Hoppade fr\u00e5gor per niv\u00e5</h4>';
+    lvls.forEach(function (lv) {
+        var tot = levelStats[lv].total;
+        var sk = levelStats[lv].skipped;
+        var pct = tot > 0 ? Math.round((sk / tot) * 100) : 0;
+        skpH += '<div class="dist-row">' +
+            '<div class="dist-label"><span>' + lvlNames[lv] + '</span><span>' + sk + ' hoppade</span></div>' +
+            '<div class="dist-bar"><div class="dist-fill ' + lvlCls[lv] + '" style="width:' + pct + '%;"></div></div>' +
+            '</div>';
+    });
+    skpCard.innerHTML = skpH;
+    distEl.appendChild(skpCard);
+
+    /* ===== CSV Export ===== */
+    window.exportCSV = function () {
+        var SEP = ';';
+        var headers = [
+            'Del', 'Sida', 'Fr\u00e5getyp', 'Niv\u00e5', 'Svar', 'R\u00e4tt',
+            'Po\u00e4ng', 'Tid (s)', 'Ledtr\u00e5dar', 'F\u00f6rs\u00f6k', 'Hoppad'
+        ];
+        var lines = [headers.join(SEP)];
+
+        allRows.forEach(function (row) {
+            var d = row.data;
+            if (!d) {
+                lines.push([
+                    'Del ' + row.del, row.page,
+                    '', '', '', '', '', '', '', '', 'Ej besvarad'
+                ].join(SEP));
+                return;
+            }
+            var answer = (pick(d, ['answer', 'svar']) || '')
+                .replace(/"/g, '""').replace(/;/g, ',').replace(/\n/g, ' ');
+            var correct = d.correct === true ? 'Ja' : (d.correct === false ? 'Nej' : '');
+            var qType = (pick(d, ['questionType', 'fragetyp']) || '').replace(/;/g, ',');
+            var level = (pick(d, ['level', 'niva', 'nivå']) || '').toString().toUpperCase();
+            var pts = typeof d.points === 'number' ? d.points : '';
+            var time = typeof d.timeSpent === 'number' ? d.timeSpent : '';
+            var hints = typeof d.hintsUsed === 'number' ? d.hintsUsed : '';
+            var att = typeof d.attempts === 'number' ? d.attempts : '';
+            var skip = d.skipped ? 'Ja' : 'Nej';
+
+            lines.push([
+                'Del ' + row.del, row.page, qType, level,
+                '"' + answer + '"', correct, pts, time, hints, att, skip
+            ].join(SEP));
+        });
+
+        /* F\u00f6rh\u00f6r data */
+        for (var ci = 1; ci <= 4; ci++) {
+            var cd = safeJSON(localStorage.getItem(PREFIX + 'forhor-del2-fraga' + ci));
+            if (!cd) continue;
+            var ca = (pick(cd, ['answer', 'svar']) || '')
+                .replace(/"/g, '""').replace(/;/g, ',').replace(/\n/g, ' ');
+            var cc = cd.correct === true ? 'Ja' : (cd.correct === false ? 'Nej' : '');
+            lines.push([
+                'F\u00f6rh\u00f6r Del 2', 'Fr\u00e5ga ' + ci, 'F\u00f6rh\u00f6r', '',
+                '"' + ca + '"', cc, '', '', '', '', ''
+            ].join(SEP));
+        }
+
+        var BOM = '\uFEFF';
+        var blob = new Blob([BOM + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'esther-frihetstiden-kvinnor-resultat.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    };
+
+    /* ===== Clear history ===== */
+    window.clearHistory = function () {
+        if (!confirm(
+            '\u00c4r du s\u00e4ker p\u00e5 att du vill rensa all sparad historik f\u00f6r Esther?\n\nDetta kan inte \u00e5ngras.'
+        )) return;
+
+        var toRemove = [];
+        for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.indexOf(PREFIX) === 0) toRemove.push(k);
+        }
+        toRemove.forEach(function (k) { localStorage.removeItem(k); });
+
+        alert('Historiken har rensats. Sidan laddas om.');
+        location.reload();
+    };
+
+})();
+</script>
+</body>
+</html>
